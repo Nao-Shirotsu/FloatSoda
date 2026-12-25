@@ -55,10 +55,12 @@ app.CreateWindow(
 app.CreateWindow(
     new DeviceTrackedWindow
     {
-        Rotation = Quaternion.CreateFromYawPitchRoll(
-            Angle.FromDegrees(100).Radians,
-            Angle.FromDegrees(180).Radians,
-            Angle.FromDegrees(0).Radians
+        Rotation = Quaternion.Conjugate(
+            Quaternion.CreateFromYawPitchRoll(
+                Angle.FromDegrees(100).Radians,
+                Angle.FromDegrees(180).Radians,
+                Angle.FromDegrees(0).Radians
+            )
         ),
         Offset = new Vector3(-0.1f, 0, 0.2f),
         Title = "Left Hand",

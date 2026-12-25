@@ -47,9 +47,9 @@ public sealed class ControllerPointerSystem(OverlayIntersection intersection)
 
         var matrix = pose.mDeviceToAbsoluteTracking.ToMatrix4x4();
 
-        // OpenVR の行列では列 2 (M?3) が -Z = コントローラー前方
+        // Matrix4x4 では 3 行目が +Z 軸。コントローラーの前方は -Z
         var origin = new Vector3(matrix.M41, matrix.M42, matrix.M43);
-        var forward = Vector3.Normalize(new Vector3(-matrix.M13, -matrix.M23, -matrix.M33));
+        var forward = Vector3.Normalize(new Vector3(-matrix.M31, -matrix.M32, -matrix.M33));
 
         var hit = intersection.TryIntersect(
             new IntersectionParams(origin, forward, trackingOrigin)
