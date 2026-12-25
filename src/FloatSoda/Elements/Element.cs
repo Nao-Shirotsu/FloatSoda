@@ -309,6 +309,9 @@ public abstract class Element : IBuildContext, IComparable<Element>
         child.Deactivate();
     }
 
+    // Flutterと違い、外れたElementをツリーへ戻す仕組みはないため、一度trueになったら戻らない。
+    private bool _isDeactivated;
+
     /// <summary>
     /// このElement以下のサブツリーをツリーから切り離す際に、依存していた
     /// <see cref="InheritedElement"/> の被依存リストから自身を除去する。
@@ -323,6 +326,10 @@ public abstract class Element : IBuildContext, IComparable<Element>
         }
 
         Dependencies.Clear();
+
+        // 再構築待ちのまま外れた場合に、破棄済みのStateをBuildScopeが再構築しないようにする。
+        _isDeactivated = true;
+        Dirty = false;
 
         VisitChildren(child => child.Deactivate());
     }
@@ -342,7 +349,7 @@ public abstract class Element : IBuildContext, IComparable<Element>
     /// </remarks>
     public void MarkNeedsBuild()
     {
-        if (Dirty)
+        if (Dirty || _isDeactivated)
             return;
 
         Dirty = true;
