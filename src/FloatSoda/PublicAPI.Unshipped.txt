@@ -144,3 +144,20 @@ virtual FloatSoda.RenderObjects.RenderBox.HitTestSelf(FloatSoda.Geometry.Offset 
 static FloatSoda.Geometrics.BoxConstraints.Expand(double? width = null, double? height = null) -> FloatSoda.Geometrics.BoxConstraints
 ~override FloatSoda.Geometrics.SizeI.Equals(object obj) -> bool
 ~override FloatSoda.Geometrics.SizeI.ToString() -> string
+FloatSoda.Widgets.DeviceTrackedWindow.Controller.get -> FloatSoda.Widgets.OverlayController?
+FloatSoda.Widgets.DeviceTrackedWindow.Controller.init -> void
+FloatSoda.Widgets.DeviceTrackedWindow.Pointer.get -> FloatSoda.Engine.OVR.ControllerPointer?
+FloatSoda.Widgets.DeviceTrackedWindow.Pointer.init -> void
+FloatSoda.Widgets.DeviceTrackedWindow.SortOrder.get -> uint
+FloatSoda.Widgets.DeviceTrackedWindow.SortOrder.init -> void
+FloatSoda.Widgets.OverlayController
+FloatSoda.Widgets.OverlayController.OverlayController() -> void
+FloatSoda.Widgets.OverlayController.SetTransform(System.Numerics.Vector3 position, System.Numerics.Quaternion rotation) -> void
+FloatSoda.Widgets.OverlayController.Visible.get -> bool
+FloatSoda.Widgets.OverlayController.Visible.set -> void
+FloatSoda.Widgets.WorldSpaceWindow.Controller.get -> FloatSoda.Widgets.OverlayController?
+FloatSoda.Widgets.WorldSpaceWindow.Controller.init -> void
+FloatSoda.Widgets.WorldSpaceWindow.Pointer.get -> FloatSoda.Engine.OVR.ControllerPointer?
+FloatSoda.Widgets.WorldSpaceWindow.Pointer.init -> void
+FloatSoda.Widgets.WorldSpaceWindow.SortOrder.get -> uint
+FloatSoda.Widgets.WorldSpaceWindow.SortOrder.init -> void

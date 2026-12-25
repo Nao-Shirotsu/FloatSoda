@@ -13,6 +13,10 @@ public class OverlayWindow : IEngineWindow
 {
     private readonly Renderer _renderer;
     private readonly Dpm _dpm;
+    private readonly ControllerRayRawPointerSource? _raySource;
+
+    // レンダースレッドの Resize が書き、メインスレッドの入力処理が読む。サイズは1つの参照として差し替える。
+    private volatile object? _pixelSize;
 
     /// <summary>このウィンドウが描画先とするOpenVRオーバーレイを取得します。</summary>
     public IOverlay Overlay { get; }
@@ -27,18 +31,38 @@ public class OverlayWindow : IEngineWindow
     /// それ以外のオーバーレイでは<see cref="PointerSource"/>は<see langword="null"/>のままです。
     /// </remarks>
     public OverlayWindow(IOverlay overlay, Renderer renderer, Dpm dpm)
+        : this(overlay, renderer, dpm, null) { }
+
+    /// <summary>コントローラーのレイによる入力を受け取れるウィンドウを作成します。</summary>
+    /// <param name="overlay">描画先となるOpenVRオーバーレイ。</param>
+    /// <param name="renderer">レイヤーツリーをテクスチャへ描画するレンダラー。</param>
+    /// <param name="dpm">ピクセルサイズをオーバーレイの物理幅へ換算する際に使用する密度。</param>
+    /// <param name="pointer">
+    /// 入力に使うレイ。<see langword="null"/>の場合と、位置を指定できないオーバーレイ(ダッシュボード)では使用しません。
+    /// </param>
+    public OverlayWindow(IOverlay overlay, Renderer renderer, Dpm dpm, ControllerPointer? pointer)
     {
         Overlay = overlay;
         _renderer = renderer;
         _dpm = dpm;
 
         // ダッシュボードはSteamVRのレーザーがマウスイベントとして届く。
-        // それ以外のオーバーレイの入力（コントローラーレイ経路）は未実装のため当面 null。
+        // それ以外のオーバーレイは、レイが指定されたときだけ入力を受け取る。
         if (overlay is IDashboardOverlay)
         {
             overlay.Input.Method = VROverlayInputMethod.Mouse;
             overlay.Input.SetMouseScale(renderer.GLView.Size.Width, renderer.GLView.Size.Height);
             PointerSource = new OverlayMouseRawPointerSource(overlay.EventDispatcher);
+        }
+        else if (pointer is not null && overlay is IMovableOverlay movable)
+        {
+            var sampler = new ControllerRaySampler(movable, pointer);
+            _raySource = new ControllerRayRawPointerSource(() =>
+            {
+                var size = _pixelSize is SkiaSharp.SKSizeI value ? value : default;
+                return sampler.Sample(size, _dpm.ToMeters(size.Width));
+            });
+            PointerSource = _raySource;
         }
     }
 
@@ -71,14 +95,19 @@ public class OverlayWindow : IEngineWindow
         _renderer.Resize(size.Width, size.Height);
         Overlay.WidthInMeters.Value = _dpm.ToMeters(size.Width);
 
-        if (PointerSource is not null)
+        _pixelSize = size;
+
+        if (Overlay is IDashboardOverlay)
         {
             Overlay.Input.SetMouseScale(size.Width, size.Height);
         }
     }
 
     /// <summary>このウィンドウの生ポインター入力源を取得します。</summary>
-    /// <value>ダッシュボードオーバーレイの場合はレーザーポインター入力源。それ以外では<see langword="null"/>です。</value>
+    /// <value>
+    /// ダッシュボードオーバーレイの場合はレーザーポインター入力源、レイを指定した場合はその入力源。
+    /// それ以外では<see langword="null"/>です。
+    /// </value>
     public IRawPointerSource? PointerSource { get; }
 
     /// <summary>
@@ -91,6 +120,7 @@ public class OverlayWindow : IEngineWindow
             return;
 
         Overlay.EventDispatcher.PollEvents();
+        _raySource?.Poll();
     }
 
     /// <summary>このウィンドウの生ポインター入力源とオーバーレイを破棄します。</summary>

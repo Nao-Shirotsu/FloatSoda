@@ -9,6 +9,8 @@
 
 ### Added
 
+- `WorldSpaceWindow` と `DeviceTrackedWindow` に `Pointer` を追加。`ControllerPointer` を渡すと、コントローラーのレイとトリガーで `GestureDetector`、`Listener`、`PointerRegion` を操作できる(#182)
+- `WorldSpaceWindow` と `DeviceTrackedWindow` に `Controller` と `SortOrder` を追加。`OverlayController` で、表示、位置、回転を実行中に変更できる
 - `BoxConstraints.Expand(width, height)` を追加。Flutter の `BoxConstraints.expand` に当たる。指定した軸を固定し、未指定の軸を親の制約いっぱいまで広げる(#268)
 
 ### Changed
@@ -21,6 +23,8 @@
 
 ### Fixed
 
+- 再構築を予約した Element が、同じフレームでツリーから外れたあとに再構築される問題を修正。`Image` の読み込み完了と画面の切り替えが重なると、`ObjectDisposedException` でアプリが停止していた
+- `WorldSpaceWindow` と `DeviceTrackedWindow` の `Rotation` が、逆向きの回転として OpenVR に渡る問題を修正。従来の見た目に合わせて値を調整していた場合は、`Quaternion.Conjugate` した値に変える
 - `RenderConstrainedBox` の `AdditionalConstraints` の上限が無限のとき、固有サイズ(intrinsic)が無限大になる問題を修正。Flutter と同じく、子の固有サイズを返す。子へ問い合わせる交差軸の値も、無限大に変えずにそのまま渡す(#268)
 - 子のない `RenderConstrainedBox` が前回のレイアウトの大きさを引き継ぎ、制約が緩くなっても縮まない問題を修正。子なしの `SizedBox` と `ConstrainedBox` も同じ影響を受けていた。Flutter と同じく、制約が許す最小の大きさになる(#268)
 

@@ -9,7 +9,6 @@ using FloatSoda.Widgets;
 using Microsoft.Extensions.Logging;
 using DesktopWindow = FloatSoda.Widgets.DesktopWindow;
 using EngineDesktopWindow = FloatSoda.Engine.Desktop.DesktopWindow;
-using EngineOverlayWindow = FloatSoda.Engine.OVR.OverlayWindow;
 using OverlayWindow = FloatSoda.Widgets.OverlayWindow;
 
 namespace FloatSoda;
@@ -108,11 +107,8 @@ public class FloatSodaApp : IDisposable
                 binding.EnsureInitialized(
                     window.Title,
                     _renderPostTaskRunner,
-                    renderer => new EngineOverlayWindow(
-                        overlayWindow.CreateOverlay(),
-                        renderer,
-                        overlayWindow.Dpm
-                    )
+                    renderer =>
+                        overlayWindow.CreateEngineWindow(renderer, _renderPostTaskRunner.PostTask)
                 ),
             DesktopWindow => binding =>
                 binding.EnsureInitialized(

@@ -119,6 +119,16 @@ public abstract class OverlayTransform
         }
     }
 
+    /// <summary>Changes the position and rotation together, writing to OpenVR only once.</summary>
+    /// <param name="position">The overlay translation in meters.</param>
+    /// <param name="rotation">The overlay orientation.</param>
+    public void Set(Vector3 position, Quaternion rotation)
+    {
+        _position = position;
+        _rotation = rotation;
+        Apply();
+    }
+
     /// <summary>Builds the affine transformation matrix for the current position and rotation.</summary>
     protected Matrix4x4 GetMatrix() =>
         Matrix4x4.CreateFromQuaternion(_rotation) * Matrix4x4.CreateTranslation(_position);
@@ -187,6 +197,23 @@ public sealed class DeviceTrackedOverlayTransform(ulong overlayHandle) : Overlay
             .ThrowIfError();
 
         PendingReapply = false;
+    }
+}
+
+/// <summary>Reads or changes the order in which overlapping overlays are drawn.</summary>
+/// <param name="overlayHandle">The overlay handle to control.</param>
+public sealed class OverlaySortOrder(ulong overlayHandle)
+{
+    /// <summary>Gets or sets the sort order. Overlays with higher values are drawn on top.</summary>
+    public uint Value
+    {
+        get
+        {
+            uint value = 0;
+            OpenVR.Overlay.GetOverlaySortOrder(overlayHandle, ref value).ThrowIfError();
+            return value;
+        }
+        set => OpenVR.Overlay.SetOverlaySortOrder(overlayHandle, value).ThrowIfError();
     }
 }
 

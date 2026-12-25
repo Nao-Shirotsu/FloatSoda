@@ -1,6 +1,7 @@
 using System.Numerics;
 using FloatSoda.Core;
 using FloatSoda.Elements;
+using FloatSoda.Engine.OVR;
 using FloatSoda.Geometry;
 using FloatSoda.OVR.Overlay;
 using SkiaSharp;
@@ -86,6 +87,36 @@ public abstract record OverlayWindow : WindowWidget
     internal abstract IOverlay CreateOverlay();
 
     /// <summary>
+    /// このウィンドウ定義から、描画先となるエンジンウィンドウを生成します。レンダースレッド上で呼ばれます。
+    /// </summary>
+    /// <param name="renderer">レイヤーツリーを描画するレンダラー。</param>
+    /// <param name="post">レンダースレッドへ処理を予約する関数。</param>
+    internal virtual Engine.OVR.OverlayWindow CreateEngineWindow(
+        Engine.Renderer renderer,
+        Action<Action> post
+    ) => new(CreateOverlay(), renderer, Dpm);
+
+    /// <summary>位置を指定できるオーバーレイへ、表示、描画順、入力の設定を適用します。</summary>
+    private protected Engine.OVR.OverlayWindow CreateMovableEngineWindow(
+        Engine.Renderer renderer,
+        Action<Action> post,
+        OverlayController? controller,
+        ControllerPointer? pointer,
+        uint sortOrder
+    )
+    {
+        var overlay = (IMovableOverlay)CreateOverlay();
+        overlay.SortOrder.Value = sortOrder;
+
+        if (controller is null)
+            overlay.Visibility.Show();
+        else
+            controller.Attach(overlay, post);
+
+        return new Engine.OVR.OverlayWindow(overlay, renderer, Dpm, pointer);
+    }
+
+    /// <summary>
     /// OpenVR のオーバーレイキー。「エントリアセンブリ名 + <see cref="WindowWidget.Title"/> のスネークケース」から生成されます。
     /// </summary>
     private protected string Key => WindowKeyGenerator.GenerateKey(Title);
@@ -114,14 +145,28 @@ public record WorldSpaceWindow : OverlayWindow
     /// <summary>オーバーレイの回転。既定は無回転。</summary>
     public Quaternion Rotation { get; init; } = Quaternion.Identity;
 
+    /// <summary>実行中に表示と配置を変更するためのコントローラー。不要なら省略します。</summary>
+    public OverlayController? Controller { get; init; }
+
+    /// <summary>
+    /// このウィンドウを操作するコントローラーのレイ。省略すると、ポインター入力を受け取らない表示専用のウィンドウになります。
+    /// </summary>
+    public ControllerPointer? Pointer { get; init; }
+
+    /// <summary>重なったオーバーレイの描画順。値が大きいほど手前に描画されます。既定は0です。</summary>
+    public uint SortOrder { get; init; }
+
     internal override IOverlay CreateOverlay()
     {
         var overlay = new WorldSpaceOverlay(new OverlayIdentity(Key, Title));
-        overlay.Transform.Position = Position;
-        overlay.Transform.Rotation = Rotation;
-        overlay.Visibility.Show();
+        overlay.Transform.Set(Position, Rotation);
         return overlay;
     }
+
+    internal override Engine.OVR.OverlayWindow CreateEngineWindow(
+        Engine.Renderer renderer,
+        Action<Action> post
+    ) => CreateMovableEngineWindow(renderer, post, Controller, Pointer, SortOrder);
 }
 
 /// <summary>
@@ -138,15 +183,29 @@ public record DeviceTrackedWindow : OverlayWindow
     /// <summary>オーバーレイの回転。既定は無回転。</summary>
     public Quaternion Rotation { get; init; } = Quaternion.Identity;
 
+    /// <summary>実行中に表示と配置を変更するためのコントローラー。不要なら省略します。</summary>
+    public OverlayController? Controller { get; init; }
+
+    /// <summary>
+    /// このウィンドウを操作するコントローラーのレイ。省略すると、ポインター入力を受け取らない表示専用のウィンドウになります。
+    /// </summary>
+    public ControllerPointer? Pointer { get; init; }
+
+    /// <summary>重なったオーバーレイの描画順。値が大きいほど手前に描画されます。既定は0です。</summary>
+    public uint SortOrder { get; init; }
+
     internal override IOverlay CreateOverlay()
     {
         var overlay = new DeviceTrackedOverlay(new OverlayIdentity(Key, Title));
         overlay.Transform.Target = Target;
-        overlay.Transform.Position = Offset;
-        overlay.Transform.Rotation = Rotation;
-        overlay.Visibility.Show();
+        overlay.Transform.Set(Offset, Rotation);
         return overlay;
     }
+
+    internal override Engine.OVR.OverlayWindow CreateEngineWindow(
+        Engine.Renderer renderer,
+        Action<Action> post
+    ) => CreateMovableEngineWindow(renderer, post, Controller, Pointer, SortOrder);
 }
 
 /// <summary>

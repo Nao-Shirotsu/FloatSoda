@@ -59,6 +59,9 @@ public interface IMovableOverlay : IOverlay
     /// <summary>Gets the ray-intersection service.</summary>
     OverlayIntersection Intersection { get; }
 
+    /// <summary>Gets the draw-order controller.</summary>
+    OverlaySortOrder SortOrder { get; }
+
     /// <summary>Gets the overlay transform.</summary>
     OverlayTransform Transform { get; }
 }
@@ -154,6 +157,9 @@ public abstract class MovableOverlay<TTransform>(OverlayIdentity identity)
 
     /// <inheritdoc />
     public OverlayIntersection Intersection { get; } = new(identity.Handle);
+
+    /// <inheritdoc />
+    public OverlaySortOrder SortOrder { get; } = new(identity.Handle);
 
     OverlayTransform IMovableOverlay.Transform => Transform;
 

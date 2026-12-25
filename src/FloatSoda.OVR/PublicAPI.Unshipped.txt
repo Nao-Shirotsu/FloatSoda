@@ -1,1 +1,24 @@
 #nullable enable
+FloatSoda.OVR.Overlay.IMovableOverlay.SortOrder.get -> FloatSoda.OVR.Overlay.OverlaySortOrder!
+FloatSoda.OVR.Overlay.MovableOverlay<TTransform>.SortOrder.get -> FloatSoda.OVR.Overlay.OverlaySortOrder!
+FloatSoda.OVR.Overlay.OverlayRaycast
+FloatSoda.OVR.Overlay.OverlayRaycastHit
+FloatSoda.OVR.Overlay.OverlayRaycastHit.Deconstruct(out System.Numerics.Vector2 Position, out float Distance) -> void
+FloatSoda.OVR.Overlay.OverlayRaycastHit.Distance.get -> float
+FloatSoda.OVR.Overlay.OverlayRaycastHit.Distance.init -> void
+FloatSoda.OVR.Overlay.OverlayRaycastHit.Equals(FloatSoda.OVR.Overlay.OverlayRaycastHit other) -> bool
+FloatSoda.OVR.Overlay.OverlayRaycastHit.OverlayRaycastHit() -> void
+FloatSoda.OVR.Overlay.OverlayRaycastHit.OverlayRaycastHit(System.Numerics.Vector2 Position, float Distance) -> void
+FloatSoda.OVR.Overlay.OverlayRaycastHit.Position.get -> System.Numerics.Vector2
+FloatSoda.OVR.Overlay.OverlayRaycastHit.Position.init -> void
+FloatSoda.OVR.Overlay.OverlaySortOrder
+FloatSoda.OVR.Overlay.OverlaySortOrder.OverlaySortOrder(ulong overlayHandle) -> void
+FloatSoda.OVR.Overlay.OverlaySortOrder.Value.get -> uint
+FloatSoda.OVR.Overlay.OverlaySortOrder.Value.set -> void
+FloatSoda.OVR.Overlay.OverlayTransform.Set(System.Numerics.Vector3 position, System.Numerics.Quaternion rotation) -> void
+override FloatSoda.OVR.Overlay.OverlayRaycastHit.GetHashCode() -> int
+static FloatSoda.OVR.Overlay.OverlayRaycast.Intersect(System.Numerics.Vector3 origin, System.Numerics.Vector3 direction, System.Numerics.Matrix4x4 overlayToWorld, float width, float height) -> FloatSoda.OVR.Overlay.OverlayRaycastHit?
+static FloatSoda.OVR.Overlay.OverlayRaycastHit.operator !=(FloatSoda.OVR.Overlay.OverlayRaycastHit left, FloatSoda.OVR.Overlay.OverlayRaycastHit right) -> bool
+static FloatSoda.OVR.Overlay.OverlayRaycastHit.operator ==(FloatSoda.OVR.Overlay.OverlayRaycastHit left, FloatSoda.OVR.Overlay.OverlayRaycastHit right) -> bool
+~override FloatSoda.OVR.Overlay.OverlayRaycastHit.Equals(object obj) -> bool
+~override FloatSoda.OVR.Overlay.OverlayRaycastHit.ToString() -> string
